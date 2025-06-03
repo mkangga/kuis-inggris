@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kuis Interaktif: Analytical Exposition & Narrative Text</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0f4f8; /* Latar belakang abu-abu muda */
+            color: #1e293b; /* Warna teks utama (slate-800) */
+        }
+        .quiz-container {
+            max-width: 800px;
+            margin: 2rem auto;
+            padding: 2rem;
+            background-color: #ffffff; /* Latar belakang kartu putih */
+            border-radius: 12px; /* Sudut membulat lebih besar */
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1); /* Bayangan lebih lembut */
+        }
+        .question-text {
+            font-size: 1.25rem; /* Ukuran font pertanyaan lebih besar */
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            color: #334155; /* Warna teks pertanyaan (slate-700) */
+        }
+        .option-button {
+            display: block;
+            width: 100%;
+            padding: 1rem; /* Padding lebih besar */
+            margin-bottom: 0.75rem; /* Jarak antar opsi */
+            text-align: left;
+            background-color: #f8fafc; /* Latar belakang opsi (slate-50) */
+            border: 1px solid #e2e8f0; /* Border opsi (slate-200) */
+            border-radius: 8px; /* Sudut membulat opsi */
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+        .option-button:hover {
+            background-color: #e0f2fe; /* Latar belakang hover (sky-100) */
+            border-color: #7dd3fc; /* Border hover (sky-300) */
+        }
+        .option-button.selected {
+            background-color: #bae6fd; /* Latar belakang terpilih (sky-200) */
+            border-color: #38bdf8; /* Border terpilih (sky-500) */
+            font-weight: 600;
+        }
+        .feedback {
+            margin-top: 1.5rem;
+            padding: 1rem;
+            border-radius: 8px;
+            font-size: 0.9rem; /* Ukuran font feedback lebih kecil */
+        }
+        .feedback.correct {
+            background-color: #dcfce7; /* Latar belakang benar (green-100) */
+            color: #166534; /* Warna teks benar (green-800) */
+            border: 1px solid #86efac; /* Border benar (green-300) */
+        }
+        .feedback.incorrect {
+            background-color: #fee2e2; /* Latar belakang salah (red-100) */
+            color: #991b1b; /* Warna teks salah (red-800) */
+            border: 1px solid #fca5a5; /* Border salah (red-300) */
+        }
+        .explanation {
+            margin-top: 0.75rem;
+            font-style: italic;
+            color: #475569; /* Warna teks penjelasan (slate-600) */
+        }
+        .navigation-button {
+            padding: 0.75rem 1.5rem; /* Padding tombol navigasi */
+            background-color: #0ea5e9; /* Warna latar tombol (sky-500) */
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+            font-weight: 600;
+        }
+        .navigation-button:hover {
+            background-color: #0284c7; /* Warna hover tombol (sky-600) */
+        }
+        .navigation-button:disabled {
+            background-color: #94a3b8; /* Warna tombol disabled (slate-400) */
+            cursor: not-allowed;
+        }
+        .progress-bar-container {
+            width: 100%;
+            background-color: #e5e7eb; /* Latar belakang progress bar (gray-200) */
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+            overflow: hidden; /* Untuk memastikan border radius pada progress */
+        }
+        .progress-bar {
+            height: 12px; /* Tinggi progress bar */
+            background-color: #3b82f6; /* Warna progress bar (blue-500) */
+            width: 0%;
+            border-radius: 8px;
+            transition: width 0.5s ease-in-out;
+        }
+        .score-container {
+            text-align: center;
+        }
+        .score-text {
+            font-size: 1.75rem; /* Ukuran font skor lebih besar */
+            font-weight: 700;
+            color: #1d4ed8; /* Warna teks skor (blue-700) */
+            margin-bottom: 1rem;
+        }
+        .restart-button {
+            margin-top: 1.5rem;
+        }
+        /* Mobile responsiveness */
+        @media (max-width: 640px) {
+            .quiz-container {
+                margin: 1rem;
+                padding: 1.5rem;
+            }
+            .question-text {
+                font-size: 1.1rem;
+            }
+            .option-button {
+                padding: 0.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="quiz-container">
+        <h1 class="text-3xl font-bold text-center mb-8 text-sky-600">Kuis Interaktif Bahasa Inggris</h1>
+        
+        <div id="quiz-content">
+            <div class="progress-bar-container">
+                <div id="progress-bar" class="progress-bar"></div>
+            </div>
+            <div id="question-number" class="text-sm text-slate-500 mb-2"></div>
+            <div id="question" class="question-text"></div>
+            <div id="options" class="space-y-3"></div>
+            <div id="feedback" class="feedback hidden"></div>
+            <div class="mt-6 flex justify-between items-center">
+                <button id="submit-button" class="navigation-button">Kirim Jawaban</button>
+                <button id="next-button" class="navigation-button hidden">Pertanyaan Berikutnya</button>
+            </div>
+        </div>
+
+        <div id="score-container" class="score-container hidden">
+            <h2 class="text-2xl font-semibold mb-4 text-slate-700">Kuis Selesai!</h2>
+            <p class="score-text">Skor Anda: <span id="score">0</span> / <span id="total-questions">0</span></p>
+            <p id="score-message" class="text-lg mb-6 text-slate-600"></p>
+            <button id="restart-button" class="navigation-button restart-button">Ulangi Kuis</button>
+        </div>
+    </div>
+
+    <script>
+        // Kumpulan pertanyaan kuis
+        const quizData = [
+            {
+                question: "Apa tujuan utama dari teks eksposisi analitis (analytical exposition)?",
+                options: [
+                    "Untuk menceritakan sebuah kisah",
+                    "Untuk mendeskripsikan seseorang, tempat, atau benda",
+                    "Untuk meyakinkan pembaca agar menerima suatu sudut pandang",
+                    "Untuk melaporkan informasi faktual"
+                ],
+                answer: 2,
+                explanation: "Tujuan utama dari analytical exposition adalah untuk meyakinkan atau membujuk audiens untuk menerima sudut pandang tertentu mengenai suatu isu atau topik, dengan didukung oleh alasan dan bukti yang logis. (Materi Analytical Exposition, Hal. 1)"
+            },
+            {
+                question: "Manakah di bawah ini yang BUKAN merupakan bagian dari struktur umum (generic structure) analytical exposition?",
+                options: [
+                    "Thesis",
+                    "Arguments",
+                    "Reiteration",
+                    "Complication"
+                ],
+                answer: 3,
+                explanation: "Struktur umum analytical exposition meliputi Thesis (pernyataan posisi), Arguments (argumen-argumen pendukung), dan Reiteration (penegasan kembali). Complication adalah bagian dari struktur teks naratif. (Materi Analytical Exposition, Hal. 1)"
+            },
+            {
+                question: "Fitur bahasa (language feature) apakah yang menggunakan kata kerja modal (modal verbs) seperti 'must', 'should', 'may'?",
+                options: [
+                    "Causal Conjunctions",
+                    "Modality",
+                    "Emotive Language",
+                    "Formal Language"
+                ],
+                answer: 1,
+                explanation: "Modality mengacu pada penggunaan kata kerja modal (misalnya, must, should, may, might) untuk menyatakan kepastian, keharusan, atau kemungkinan. Ini membantu menunjukkan sikap penulis terhadap argumen. (Materi Analytical Exposition, Hal. 2)"
+            },
+            {
+                question: "'Smartphones are addictive, *so* they often cause sleep deprivation.' Kata 'so' dalam kalimat tersebut adalah contoh dari:",
+                options: [
+                    "Modality",
+                    "Emotive Language",
+                    "Causal Conjunction",
+                    "Rhetorical Question"
+                ],
+                answer: 2,
+                explanation: "Konjungsi kausal (causal conjunctions) seperti 'because', 'therefore', 'so', 'as a result', dan 'due to' membantu menjelaskan hubungan sebab-akibat antara alasan dan hasil. (Materi Analytical Exposition, Hal. 2)"
+            },
+            {
+                question: "Dalam contoh teks 'Graffiti: Art or Vandalism?', apakah pernyataan tesis (thesis statement) nya?",
+                options: [
+                    "Graffiti selalu merupakan seni.",
+                    "Graffiti selalu merupakan vandalisme.",
+                    "Graffiti sering diperdebatkan sebagai bentuk seni atau vandalisme.",
+                    "Graffiti seharusnya dilarang."
+                ],
+                answer: 2,
+                explanation: "Teks tersebut dimulai dengan menyatakan bahwa grafiti sering dilihat sebagai seni maupun vandalisme, yang menjadi dasar untuk diskusi selanjutnya. (Materi Analytical Exposition, Hal. 3)"
+            },
+            {
+                question: "Apa tujuan utama dari teks naratif (narrative text)?",
+                options: [
+                    "Untuk meyakinkan pembaca",
+                    "Untuk menghibur pembaca dan menceritakan sebuah kisah",
+                    "Untuk memberikan instruksi",
+                    "Untuk menganalisis suatu isu"
+                ],
+                answer: 1,
+                explanation: "Tujuan utama teks naratif adalah untuk menghibur pembaca dengan menceritakan sebuah kisah yang menarik, dan seringkali untuk menyampaikan pesan moral melalui cerita tersebut. (Narrative Text, Hal. 1)"
+            },
+            {
+                question: "Bagian mana dari teks naratif yang memperkenalkan karakter, latar (setting), dan informasi latar belakang dasar?",
+                options: [
+                    "Complication",
+                    "Resolution",
+                    "Orientation",
+                    "Reiteration"
+                ],
+                answer: 2,
+                explanation: "Orientation adalah bagian pendahuluan di mana karakter, latar, dan informasi latar belakang dasar disajikan. (Narrative Text, Hal. 1)"
+            },
+            {
+                question: "'The girl *walked* into the forest.' Kata kerja 'walked' menggunakan tenses apa, yang umum digunakan dalam teks naratif?",
+                options: [
+                    "Present Tense",
+                    "Past Tense",
+                    "Future Tense",
+                    "Present Perfect Tense"
+                ],
+                answer: 1,
+                explanation: "Teks naratif biasanya menggunakan Past Tense (bentuk lampau) untuk mendeskripsikan peristiwa yang telah terjadi. (Narrative Text, Hal. 1)"
+            },
+            {
+                question: "Manakah di bawah ini yang merupakan contoh konjungsi waktu (time conjunction) yang digunakan dalam teks naratif?",
+                options: [
+                    "Beautiful",
+                    "Ran",
+                    "After",
+                    "'What do you want?'"
+                ],
+                answer: 2,
+                explanation: "Konjungsi waktu seperti 'then', 'after', 'soon', dan lainnya digunakan untuk menunjukkan urutan kejadian dalam sebuah cerita. (Narrative Text, Hal. 1)"
+            },
+            {
+                question: "'The Tortoise and the Hare' adalah contoh dari jenis teks naratif apa?",
+                options: [
+                    "Fairy Tale (Dongeng)",
+                    "Legend (Legenda)",
+                    "Myth (Mitos)",
+                    "Fable (Fabel)"
+                ],
+                answer: 3,
+                explanation: "Fabel adalah cerita pendek dengan hewan sebagai karakter, yang bertujuan untuk mengajarkan pesan moral. (Narrative Text, Hal. 5)"
+            },
+            {
+                question: "Dalam 'Legenda Tangkuban Parahu', tugas apa yang diberikan Dayang Sumbi kepada Sangkuriang?",
+                options: [
+                    "Mencari bunga ajaib",
+                    "Membangun danau dan gunung dalam satu malam",
+                    "Mengalahkan raksasa",
+                    "Menikahi putri dari kerajaan lain"
+                ],
+                answer: 1,
+                explanation: "Dayang Sumbi memberikan tugas yang tampaknya mustahil kepada Sangkuriang: membangun danau dan gunung dalam satu malam. (Narrative Text, Hal. 6)"
+            },
+            {
+                question: "Apa yang dimaksud dengan 'Verb 2' dalam tata bahasa Inggris?",
+                options: [
+                    "Bentuk dasar kata kerja",
+                    "Bentuk lampau (past tense) dari kata kerja",
+                    "Bentuk past participle dari kata kerja",
+                    "Bentuk present participle dari kata kerja"
+                ],
+                answer: 1,
+                explanation: "Verb 2 adalah bentuk lampau (past tense) dari sebuah kata kerja, yang digunakan untuk menyatakan suatu kejadian atau tindakan yang telah terjadi di masa lalu. (Narrative Text, Hal. 8)"
+            },
+            {
+                question: "Manakah dari berikut ini yang merupakan kata kerja tidak beraturan (irregular verb)?",
+                options: [
+                    "Walk - Walked",
+                    "Play - Played",
+                    "Go - Went",
+                    "Talk - Talked"
+                ],
+                answer: 2,
+                explanation: "Kata kerja tidak beraturan (irregular verbs) tidak mengikuti pola pembentukan bentuk lampau dengan menambahkan '-ed'. Contohnya 'Go' menjadi 'Went'. (Narrative Text, Hal. 8)"
+            },
+            {
+                question: "Ekspresi 'In my opinion...' digunakan untuk:",
+                options: [
+                    "Mendukung suatu poin (Supporting a point)",
+                    "Memperkenalkan tesis/posisi (Introducing the thesis/position)",
+                    "Menambahkan informasi (Adding information)",
+                    "Menekankan suatu poin (Emphasizing a point)"
+                ],
+                answer: 1,
+                explanation: "Ekspresi 'In my opinion...' (Menurut pendapat saya...) digunakan untuk menyampaikan pendapat pribadi atau sudut pandang penulis tentang suatu topik, yang merupakan bagian dari memperkenalkan tesis atau posisi. (Materi Analytical Exposition, Hal. 6, 10)"
+            },
+            {
+                question: "Apa fungsi dari 'Emotive Language' dalam analytical exposition?",
+                options: [
+                    "Untuk menyajikan fakta secara objektif",
+                    "Untuk membangkitkan perasaan pembaca dan membuat argumen lebih meyakinkan",
+                    "Untuk menunjukkan hubungan sebab-akibat",
+                    "Untuk mengajukan pertanyaan tanpa mengharapkan jawaban"
+                ],
+                answer: 1,
+                explanation: "Meskipun formal, emotive language (bahasa yang menyentuh emosi) dapat digunakan untuk membangkitkan perasaan pembaca dan membuat argumen lebih meyakinkan. Kata-kata seperti 'dangerous', 'devastating', atau 'critical' dapat meningkatkan urgensi isu tersebut. (Materi Analytical Exposition, Hal. 2)"
+            }
+        ];
+
+        // Variabel untuk melacak state kuis
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let selectedOptionButton = null;
+
+        // Elemen DOM
+        const questionElement = document.getElementById('question');
+        const optionsElement = document.getElementById('options');
+        const feedbackElement = document.getElementById('feedback');
+        const explanationElement = document.createElement('div'); // Buat elemen untuk penjelasan
+        explanationElement.classList.add('explanation');
+        feedbackElement.appendChild(explanationElement); // Tambahkan ke feedbackElement
+
+        const submitButton = document.getElementById('submit-button');
+        const nextButton = document.getElementById('next-button');
+        const progressBar = document.getElementById('progress-bar');
+        const questionNumberElement = document.getElementById('question-number');
+        
+        const quizContentElement = document.getElementById('quiz-content');
+        const scoreContainerElement = document.getElementById('score-container');
+        const scoreElement = document.getElementById('score');
+        const totalQuestionsElement = document.getElementById('total-questions');
+        const scoreMessageElement = document.getElementById('score-message');
+        const restartButton = document.getElementById('restart-button');
+
+        // Fungsi untuk memulai atau menampilkan pertanyaan
+        function loadQuestion() {
+            // Reset feedback dan tombol
+            feedbackElement.classList.add('hidden');
+            feedbackElement.textContent = ''; // Kosongkan feedback
+            explanationElement.textContent = ''; // Kosongkan penjelasan
+            feedbackElement.appendChild(explanationElement); // Pastikan elemen penjelasan tetap ada
+            
+            submitButton.classList.remove('hidden');
+            submitButton.disabled = true; // Nonaktifkan sampai opsi dipilih
+            nextButton.classList.add('hidden');
+            optionsElement.innerHTML = ''; // Kosongkan opsi sebelumnya
+            selectedOptionButton = null; // Reset pilihan
+
+            if (currentQuestionIndex < quizData.length) {
+                const currentQuestion = quizData[currentQuestionIndex];
+                questionElement.textContent = currentQuestion.question;
+                questionNumberElement.textContent = `Pertanyaan ${currentQuestionIndex + 1} dari ${quizData.length}`;
+
+                // Buat tombol untuk setiap opsi jawaban
+                currentQuestion.options.forEach((option, index) => {
+                    const button = document.createElement('button');
+                    button.textContent = option;
+                    button.classList.add('option-button');
+                    button.addEventListener('click', () => selectOption(button, index));
+                    optionsElement.appendChild(button);
+                });
+                updateProgressBar();
+            } else {
+                // Kuis selesai
+                showScore();
+            }
+        }
+
+        // Fungsi untuk menangani pemilihan opsi
+        function selectOption(button, index) {
+            if (selectedOptionButton) {
+                selectedOptionButton.classList.remove('selected');
+            }
+            selectedOptionButton = button;
+            selectedOptionButton.classList.add('selected');
+            submitButton.disabled = false; // Aktifkan tombol kirim
+            // Simpan index jawaban yang dipilih
+            selectedOptionButton.dataset.index = index;
+        }
+
+        // Fungsi untuk memeriksa jawaban
+        function checkAnswer() {
+            if (!selectedOptionButton) return; // Jangan lakukan apa-apa jika tidak ada yang dipilih
+
+            const selectedAnswerIndex = parseInt(selectedOptionButton.dataset.index);
+            const correctAnswerIndex = quizData[currentQuestionIndex].answer;
+            const explanationText = quizData[currentQuestionIndex].explanation;
+
+            feedbackElement.classList.remove('hidden');
+            // Hapus semua child dari feedbackElement sebelum menambahkan yang baru
+            while (feedbackElement.firstChild) {
+                feedbackElement.removeChild(feedbackElement.firstChild);
+            }
+            
+            explanationElement.textContent = explanationText; // Set teks penjelasan
+
+            if (selectedAnswerIndex === correctAnswerIndex) {
+                feedbackElement.classList.remove('incorrect');
+                feedbackElement.classList.add('correct');
+                const feedbackTextNode = document.createTextNode('Jawaban Anda Benar! ');
+                feedbackElement.appendChild(feedbackTextNode);
+                score++;
+            } else {
+                feedbackElement.classList.remove('correct');
+                feedbackElement.classList.add('incorrect');
+                const feedbackTextNode = document.createTextNode('Jawaban Anda Salah. ');
+                feedbackElement.appendChild(feedbackTextNode);
+            }
+            feedbackElement.appendChild(explanationElement); // Tambahkan elemen penjelasan
+
+            // Nonaktifkan semua tombol opsi setelah jawaban dikirim
+            const optionButtons = optionsElement.querySelectorAll('.option-button');
+            optionButtons.forEach(button => {
+                button.disabled = true;
+                // Tambahkan style untuk jawaban benar dan salah
+                const buttonIndex = Array.from(optionButtons).indexOf(button);
+                if (buttonIndex === correctAnswerIndex) {
+                    button.classList.add('!bg-green-500', '!text-white', '!border-green-600');
+                } else if (button === selectedOptionButton && selectedAnswerIndex !== correctAnswerIndex) {
+                    button.classList.add('!bg-red-500', '!text-white', '!border-red-600');
+                }
+            });
+
+            submitButton.classList.add('hidden');
+            nextButton.classList.remove('hidden');
+        }
+        
+        // Fungsi untuk memperbarui progress bar
+        function updateProgressBar() {
+            const progressPercentage = ((currentQuestionIndex + 1) / quizData.length) * 100;
+            progressBar.style.width = `${progressPercentage}%`;
+        }
+
+        // Fungsi untuk menampilkan skor akhir
+        function showScore() {
+            quizContentElement.classList.add('hidden');
+            scoreContainerElement.classList.remove('hidden');
+            scoreElement.textContent = score;
+            totalQuestionsElement.textContent = quizData.length;
+
+            let message = "";
+            const percentage = (score / quizData.length) * 100;
+            if (percentage === 100) {
+                message = "Luar biasa! Anda menguasai semua materi!";
+            } else if (percentage >= 80) {
+                message = "Sangat Bagus! Pemahaman Anda sudah baik.";
+            } else if (percentage >= 60) {
+                message = "Bagus! Terus tingkatkan lagi belajarnya.";
+            } else if (percentage >= 40) {
+                message = "Cukup. Anda bisa mencoba lagi untuk hasil yang lebih baik.";
+            } else {
+                message = "Jangan menyerah! Pelajari lagi materinya dan coba lagi.";
+            }
+            scoreMessageElement.textContent = message;
+        }
+        
+        // Fungsi untuk memulai ulang kuis
+        function restartQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            selectedOptionButton = null;
+            quizContentElement.classList.remove('hidden');
+            scoreContainerElement.classList.add('hidden');
+            nextButton.classList.add('hidden'); // Sembunyikan tombol next saat restart
+            submitButton.classList.remove('hidden'); // Tampilkan tombol submit
+            loadQuestion();
+        }
+
+        // Event listener untuk tombol
+        submitButton.addEventListener('click', checkAnswer);
+        nextButton.addEventListener('click', () => {
+            currentQuestionIndex++;
+            loadQuestion();
+        });
+        restartButton.addEventListener('click', restartQuiz);
+
+        // Memulai kuis saat halaman dimuat
+        loadQuestion();
+    </script>
+</body>
+</html>
